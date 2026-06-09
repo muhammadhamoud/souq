@@ -1,0 +1,25 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.git/
+.claude/
+milestones/
+node_modules/
+
+# Don't bake secrets into the image
+backend/.env
+
+# Dev artefacts
+backend/db.sqlite3
+backend/media/
+*.log
+
+# Frontend (built separately)
+frontend/

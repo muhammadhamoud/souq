@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(*)",
+      "PowerShell(*)",
+      "Bash(pip show *)",
+      "Bash(where python *)",
+      "Bash(C:\\\\Users\\\\muhammad.hamoud\\\\AppData\\\\Local\\\\anaconda3\\\\python.exe --version)",
+      "Bash(C:\\\\Users\\\\muhammad.hamoud\\\\AppData\\\\Local\\\\anaconda3\\\\python.exe -m pip --version)",
+      "PowerShell(python -m pip --version)",
+      "PowerShell(python -c \"import sys; print\\(sys.prefix\\)\")",
+      "Bash(\"venv/Scripts/pip\" install *)"
+    ]
+  }
+}

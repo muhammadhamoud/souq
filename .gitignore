@@ -1,0 +1,98 @@
+# ── Secrets & env files ───────────────────────────────────────────────────────
+.env
+.env.docker
+backend/.env
+*.env.local
+
+# Keep example files
+!.env.example
+!backend/.env.example
+
+# ── Python / Django (backend/) ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+.eggs/
+dist/
+build/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.pytest_cache/
+.ruff_cache/
+.cache/
+.coverage
+.coverage.*
+*.cover
+coverage.xml
+htmlcov/
+.hypothesis/
+.tox/
+.nox/
+venv/
+.venv/
+env/
+env.bak/
+venv.bak/
+
+# Django runtime
+backend/staticfiles/
+backend/media/
+backend/uploads/
+backend/data/
+backend/local_settings.py
+backend/celerybeat-schedule
+backend/celerybeat.pid
+backend/dump.rdb
+
+# Django database files
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+db.sqlite3-journal
+
+# Database backups / data dumps
+*.sql
+*.sqlite
+*.bak
+
+# Django-served Angular build — keep in git
+!backend/frontend/
+!backend/frontend/**
+
+# ── Node / Angular (frontend/) ────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.cache/
+
+# ── Facebook scraper (facebook/) ──────────────────────────────────────────────
+facebook/output/
+facebook/__pycache__/
+facebook/*.xlsx
+facebook/*.xls
+facebook/*.csv
+
+# ── Docker volumes / data ─────────────────────────────────────────────────────
+postgres_data/
+redis_data/
+es_data/
+
+# ── OS / editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+logs/

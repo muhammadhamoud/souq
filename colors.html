@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Palette</title>
+
+  <style>
+    :root {
+      --forest-1: #428177;
+      --forest-2: #054239;
+      --forest-3: #002623;
+
+      --golden-wheat-1: #edebe0;
+      --golden-wheat-2: #b9a779;
+      --golden-wheat-3: #988561;
+
+      --deep-umber-1: #6b1f2a;
+      --deep-umber-2: #4a151e;
+      --deep-umber-3: #260f14;
+
+      --charcoal-1: #ffffff;
+      --charcoal-2: #3d3a3b;
+      --charcoal-3: #161616;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f7f5ef;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+    }
+
+    .palette {
+      width: 900px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: var(--charcoal-3);
+      font-size: 36px;
+    }
+
+    .subtitle {
+      margin: 0 0 32px;
+      color: var(--charcoal-2);
+      font-size: 16px;
+    }
+
+    .color-group {
+      margin-bottom: 32px;
+    }
+
+    .color-group h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      color: var(--charcoal-3);
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .swatch {
+      height: 150px;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-sizing: border-box;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .swatch.light {
+      color: #161616;
+    }
+
+    .swatch.dark {
+      color: #ffffff;
+    }
+
+    .hex {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .cmyk {
+      font-size: 13px;
+      opacity: 0.85;
+      line-height: 1.4;
+    }
+
+    .forest-1 { background: var(--forest-1); }
+    .forest-2 { background: var(--forest-2); }
+    .forest-3 { background: var(--forest-3); }
+
+    .golden-wheat-1 { background: var(--golden-wheat-1); }
+    .golden-wheat-2 { background: var(--golden-wheat-2); }
+    .golden-wheat-3 { background: var(--golden-wheat-3); }
+
+    .deep-umber-1 { background: var(--deep-umber-1); }
+    .deep-umber-2 { background: var(--deep-umber-2); }
+    .deep-umber-3 { background: var(--deep-umber-3); }
+
+    .charcoal-1 { background: var(--charcoal-1); }
+    .charcoal-2 { background: var(--charcoal-2); }
+    .charcoal-3 { background: var(--charcoal-3); }
+  </style>
+</head>
+
+
+<style>
+  :root {
+  /* Forest */
+  --color-forest-100: #428177;
+  --color-forest-200: #054239;
+  --color-forest-300: #002623;
+
+  /* Golden Wheat */
+  --color-golden-wheat-100: #edebe0;
+  --color-golden-wheat-200: #b9a779;
+  --color-golden-wheat-300: #988561;
+
+  /* Deep Umber */
+  --color-deep-umber-100: #6b1f2a;
+  --color-deep-umber-200: #4a151e;
+  --color-deep-umber-300: #260f14;
+
+  /* Charcoal */
+  --color-charcoal-000: #ffffff;
+  --color-charcoal-200: #3d3a3b;
+  --color-charcoal-300: #161616;
+}
+
+/* Optional utility classes */
+
+.bg-forest { background-color: var(--color-forest-100); }
+.bg-forest-dark { background-color: var(--color-forest-200); }
+.bg-forest-deep { background-color: var(--color-forest-300); }
+
+.bg-golden-wheat { background-color: var(--color-golden-wheat-100); }
+.bg-golden-wheat-medium { background-color: var(--color-golden-wheat-200); }
+.bg-golden-wheat-dark { background-color: var(--color-golden-wheat-300); }
+
+.bg-deep-umber { background-color: var(--color-deep-umber-100); }
+.bg-deep-umber-dark { background-color: var(--color-deep-umber-200); }
+.bg-deep-umber-deep { background-color: var(--color-deep-umber-300); }
+
+.bg-white { background-color: var(--color-charcoal-000); }
+.bg-charcoal { background-color: var(--color-charcoal-200); }
+.bg-charcoal-deep { background-color: var(--color-charcoal-300); }
+
+.text-forest { color: var(--color-forest-100); }
+.text-forest-dark { color: var(--color-forest-200); }
+.text-forest-deep { color: var(--color-forest-300); }
+
+.text-golden-wheat { color: var(--color-golden-wheat-100); }
+.text-golden-wheat-medium { color: var(--color-golden-wheat-200); }
+.text-golden-wheat-dark { color: var(--color-golden-wheat-300); }
+
+.text-deep-umber { color: var(--color-deep-umber-100); }
+.text-deep-umber-dark { color: var(--color-deep-umber-200); }
+.text-deep-umber-deep { color: var(--color-deep-umber-300); }
+
+.text-white { color: var(--color-charcoal-000); }
+.text-charcoal { color: var(--color-charcoal-200); }
+.text-charcoal-deep { color: var(--color-charcoal-300); }
+</style>
+
+
+<body>
+  <main class="palette">
+
+    <h1>Logo</h1>
+    <img src="logo1.svg" alt="Logo" style="margin-bottom: 32px; height: 250px;" />
+    <img src="logo.svg" alt="Logo" style="margin-bottom: 32px; height: 250px;" />
+    <img src="logo_square.svg" alt="Logo" style="margin-bottom: 32px; height: 250px;" />
+
+    <h1>Color Palette</h1>
+    <p class="subtitle">Click a color manually to copy its HEX code.</p>
+
+    <section class="color-group">
+      <h2>Forest</h2>
+      <div class="swatches">
+        <div class="swatch dark forest-1">
+          <div class="hex">#428177</div>
+          <div class="cmyk">C76% M32% Y54% K10%</div>
+        </div>
+
+        <div class="swatch dark forest-2">
+          <div class="hex">#054239</div>
+          <div class="cmyk">C89% M49% Y70% K50%</div>
+        </div>
+
+        <div class="swatch dark forest-3">
+          <div class="hex">#002623</div>
+          <div class="cmyk">C87% M59% Y68% K71%</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="color-group">
+      <h2>Golden Wheat</h2>
+      <div class="swatches">
+        <div class="swatch light golden-wheat-1">
+          <div class="hex">#edebe0</div>
+          <div class="cmyk">C6% M9% Y19% K0%</div>
+        </div>
+
+        <div class="swatch light golden-wheat-2">
+          <div class="hex">#b9a779</div>
+          <div class="cmyk">C20% M29% Y52% K7%</div>
+        </div>
+
+        <div class="swatch light golden-wheat-3">
+          <div class="hex">#988561</div>
+          <div class="cmyk">C39% M46% Y67% K20%</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="color-group">
+      <h2>Deep Umber</h2>
+      <div class="swatches">
+        <div class="swatch dark deep-umber-1">
+          <div class="hex">#6b1f2a</div>
+          <div class="cmyk">C35% M92% Y72% K46%</div>
+        </div>
+
+        <div class="swatch dark deep-umber-2">
+          <div class="hex">#4a151e</div>
+          <div class="cmyk">C44% M86% Y68% K65%</div>
+        </div>
+
+        <div class="swatch dark deep-umber-3">
+          <div class="hex">#260f14</div>
+          <div class="cmyk">C60% M75% Y64% K79%</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="color-group">
+      <h2>Charcoal</h2>
+      <div class="swatches">
+        <div class="swatch light charcoal-1">
+          <div class="hex">#ffffff</div>
+          <div class="cmyk">C0% M0% Y0% K0%</div>
+        </div>
+
+        <div class="swatch dark charcoal-2">
+          <div class="hex">#3d3a3b</div>
+          <div class="cmyk">C67% M53% Y60% K50%</div>
+        </div>
+
+        <div class="swatch dark charcoal-3">
+          <div class="hex">#161616</div>
+          <div class="cmyk">C73% M67% Y65% K80%</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

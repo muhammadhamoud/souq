@@ -1,0 +1,169 @@
+# Production stack — gunicorn + daphne + Nginx + Celery
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.docker up -d
+#
+# .env.docker must define: SECRET_KEY, API_URL, WS_URL, and any external keys.
+# See .env.docker for the full list.
+
+services:
+
+  # ── PostgreSQL ───────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-barmha}
+      POSTGRES_USER: ${POSTGRES_USER:-barmha}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-barmha}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis ────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Elasticsearch 8 ──────────────────────────────────────────────────────────
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  # ── Django / Daphne (ASGI — handles HTTP + WebSocket) ───────────────────────
+  web:
+    build: .
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             daphne -b 0.0.0.0 -p 8000 config.asgi:application"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-barmha}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-barmha}
+      REDIS_URL: redis://redis:6379/0
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    env_file: backend/.env
+    volumes:
+      - media_data:/app/media
+      - static_data:/app/static
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+
+  # ── Celery Worker ────────────────────────────────────────────────────────────
+  celery:
+    build: .
+    restart: unless-stopped
+    command: celery -A config worker -l info --concurrency=4
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-barmha}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-barmha}
+      REDIS_URL: redis://redis:6379/0
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    env_file: backend/.env
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── Celery Beat (scheduler) ──────────────────────────────────────────────────
+  celery-beat:
+    build: .
+    restart: unless-stopped
+    command: celery -A config beat -l info -s /celerybeat/celerybeat-schedule
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-barmha}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-barmha}
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    env_file: backend/.env
+    volumes:
+      - celerybeat_data:/celerybeat
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── Angular (Nginx — production build with SPA + proxy) ─────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        API_URL: ${API_URL:-https://barmha.com}
+        WS_URL: ${WS_URL:-wss://barmha.com}
+        GOOGLE_MAPS_KEY: ${GOOGLE_MAPS_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - static_data:/usr/share/nginx/static:ro   # Django static files
+      - media_data:/usr/share/nginx/media:ro      # Django media files
+    depends_on:
+      - web
+
+  # ── Kibana (optional) ────────────────────────────────────────────────────────
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.4
+    restart: unless-stopped
+    profiles: ["tools"]
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+
+  # ── Flower — Celery monitor (optional) ───────────────────────────────────────
+  flower:
+    build: .
+    restart: unless-stopped
+    profiles: ["tools"]
+    command: celery -A config flower --port=5555
+    ports:
+      - "5555:5555"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-barmha}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-barmha}
+      REDIS_URL: redis://redis:6379/0
+    env_file: backend/.env
+    depends_on:
+      - redis
+
+volumes:
+  postgres_data:
+  redis_data:
+  es_data:
+  media_data:
+  static_data:
+  celerybeat_data:

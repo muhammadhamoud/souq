@@ -1,0 +1,121 @@
+# Development stack — all services wired together with hot-reload
+#
+#   docker compose up
+#
+# Django reloads on file changes (volume-mounted ./backend → /app).
+# Angular ng serve reloads on file changes (volume-mounted ./frontend/src).
+#
+# Access:
+#   Angular  → http://localhost:4200
+#   Django   → http://localhost:8000
+#   Kibana   → http://localhost:5601  (docker compose --profile tools up)
+
+services:
+
+  # ── PostgreSQL ───────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: barmha
+      POSTGRES_USER: barmha
+      POSTGRES_PASSWORD: barmha
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barmha"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Redis (broker + cache) ───────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Elasticsearch 8 ──────────────────────────────────────────────────────────
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    restart: unless-stopped
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+
+  # ── Django dev server (hot-reload via volume mount) ──────────────────────────
+  backend:
+    build: .
+    restart: unless-stopped
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app            # live-reload: edits to ./backend reflect instantly
+      - media_data:/app/media
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgres://barmha:barmha@db:5432/barmha
+      REDIS_URL: redis://redis:6379/0
+      ELASTICSEARCH_URL: http://elasticsearch:9200
+      DJANGO_SETTINGS_MODULE: config.settings.development
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── Angular dev server (ng serve, hot-reload) ────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend/src:/app/src          # hot-reload: changes reflect in browser
+      - ./frontend/public:/app/public
+    environment:
+      - CHOKIDAR_USEPOLLING=true         # needed on Windows/Mac Docker
+    depends_on:
+      - backend
+
+  # ── Kibana (optional — docker compose --profile tools up) ────────────────────
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.4
+    restart: unless-stopped
+    profiles: ["tools"]
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+
+volumes:
+  postgres_data:
+  redis_data:
+  es_data:
+  media_data:
